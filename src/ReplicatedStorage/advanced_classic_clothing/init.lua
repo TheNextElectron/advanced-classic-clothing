@@ -21,11 +21,13 @@ local textureProperties = {
 
 local _debug = true --									<-- set to true to enable debug prints
 local _r6_unified_acc = false	--						<-- [V1.4 EXPERIMENTAL] R6 ACC will use the same fake blocky rig for use by ACC in the server and client boundaries
---															False (recommended) ACC uses it's own rig in their own server/client boundary.
+--															False (recommended) ACC uses it's own rig in their own server/client boundary, but there would be ZIndex issues if the client and server utilises ACC on their own
 
 local _spritesheet = require(script.spritesheet_applicator)			-- the spritesheet applicator
 local face_side = require(script.spritesheet_applicator.faceSide)	-- get the 2d plane size from a 3d object from zindex
 local r6Fix = require(script.r6Fix)									-- creates a fake R6 rig used only for Advanced Classic Clothing
+local r15FeetFix = require(script.r15FeetFix)						-- fixes incorrectly rotated images on the bottom of the hands and feet of R15 rigs
+local faceSide = require(script.spritesheet_applicator.faceSide)
 local _R6_STORE = {}
 local serverClient = "Server"
 
@@ -65,7 +67,7 @@ function R6_ChangeBodyColour(fakeRig,humanoid : Humanoid)
 			["Left Leg"] = "LeftLegColor",
 			["Right Leg"] = "RightLegColor"
 		}
-		
+
 		for source,HDAttribute in sourceTarget do
 			local bodyPart = fakeRig:FindFirstChild(source)
 			if bodyPart then
@@ -76,17 +78,39 @@ function R6_ChangeBodyColour(fakeRig,humanoid : Humanoid)
 	end
 end
 
+-- [V1.5] Reverses the normal Id to be the opposite of itself for the hands and feet parts for the Blocky rig.
+function ReversePolarity(normal_id : Enum.NormalId)
+	if not(normal_id == Enum.NormalId.Bottom or normal_id == Enum.NormalId.Top) then
+		return faceSide:ReversePolarity(normal_id)
+	end
+	return normal_id
+end
+
+-- [V1.5] Ignore property list when replicating changes from the real R15 rig to the fake one
+
+const R15_IGNORE_PROPERTY = {
+	"Position",
+	"MeshContent",
+	"MeshId",
+	"TextureID",
+	"TextureContent",
+	"CFrame",
+	"Origin",
+	"Mass",
+	"Massless",
+}
+
 layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clothingType : string,optional_spriteMap)
 	if humanoidModel then
 		clothingType = string.lower(clothingType)
-		
+
 		local humanoid = humanoidModel:FindFirstChildWhichIsA("Humanoid")
 		if not humanoid then
 			error("No humanoid found in model")
 		end
-		
-		local _spritemap = _SPRITEMAP[humanoid.RigType.Name]
-		
+
+		local _spritemap : {}|Instance = _SPRITEMAP[humanoid.RigType.Name]
+
 		local targetSpriteSheet
 		if optional_spriteMap then
 			if type(optional_spriteMap) == "string" then
@@ -112,7 +136,7 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 				imageSizePx = imageSize
 			}
 		)
-		
+
 		local _ac = {}
 		setmetatable(_ac,layered_clothing)
 		PRIVATE[tostring(_ac)] = {}
@@ -123,13 +147,13 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 		_ac._clothingType = clothingType
 		_ac._objectChangedSizeEvents = {}
 		_ac._spritesheet_loadermap = clothingTexture
-		
+
 		local clothing_assembly = targetSpriteSheet.clothing()[clothingType] -- the clothing type, pants or shirt and any predefined by the spritesheet data e.g. gloves or shoes
-		
+
 		if clothing_assembly == nil then
 			error("Cannot find clothing type " .. clothingType .. ", Clothing type is not case sensitive")
 		end
-		
+
 		if humanoid.RigType.Name == "R6" then
 			local ACCRigPartCFrame = targetSpriteSheet.ACCRigPartCFrameR6()
 
@@ -145,15 +169,15 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 						texture.Texture = imageId
 						_ac._image_assets_from_body_part[partName] = {texture}
 						table.insert(_ac._image_assets,texture)
-						
+
 						local humanoidDescriptionChanged = humanoid.ApplyDescriptionFinished:Connect(function(description)
 							R6_ChangeBodyColour(fakeR6,humanoid)
 						end)
-						
+
 						table.insert(_ac._objectChangedSizeEvents,humanoidDescriptionChanged)
-						
+
 						local realPart = humanoidModel:FindFirstChild(partName)
-						
+
 						if realPart then
 							local realPartChanged = realPart.Changed:Connect(function(property)
 								local changed,_ = pcall(function()
@@ -167,16 +191,25 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 				end
 			end
 		end
-		
+
 		if humanoid.RigType == Enum.HumanoidRigType.R15 then
 			local ss_data = targetSpriteSheet.spritesheet() -- the spritesheet data containing the location and size of the images in pixels
+			local Blocky_FakeParts = r15FeetFix:getFakePartsR15(humanoid) -- [V1.5] Check if the rig is the default rig, used to fix the rotation of the textures on the bottom hands and feet
+
+			if Blocky_FakeParts == nil then
+				warn(humanoidModel.Name ..  " rig is not a blocky rig.")
+			else
+				print(Blocky_FakeParts)
+			end
+
+
 			local ss_negate_offsets
 			if targetSpriteSheet["jointsNegateOffsetR15"] and humanoid.RigType.Name == "R15" then
 				ss_negate_offsets = targetSpriteSheet.jointsNegateOffsetR15()
 			end
 			for _,_bodyPartName in clothing_assembly do
 				local body_part_data = ss_data[_bodyPartName]
-				
+
 				local sprite_offset_data		-- get the current offset from the select body part name
 				local offsets_normalIds
 				if ss_negate_offsets and ss_negate_offsets[_bodyPartName] then
@@ -184,22 +217,41 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 					offsets_normalIds = ss_negate_offsets[_bodyPartName].appliesToNormalId
 				end
 				local character_body_part = humanoidModel:FindFirstChild(_bodyPartName)
+				local fake_character_body_part = nil
+				if Blocky_FakeParts then
+					fake_character_body_part = Blocky_FakeParts:FindFirstChild(_bodyPartName)
+				end
 				if body_part_data and character_body_part then
 					_ac._image_assets_from_body_part[_bodyPartName] = {}
 					for _sidename,currentSpriteData in body_part_data do
 						local normalid = currentSpriteData.normalid
 						local offset = currentSpriteData.offset * RES_SCALE
 						local size = currentSpriteData.size * RES_SCALE
+						
+						
+						--[V1.5] Applies the opposite direction of the texture (except Top and Bottom) on the hands and feet and create events which applies changes from the real rig to the fake rig.
+						if fake_character_body_part then
+							normalid  = ReversePolarity(normalid)
+							
+							local R15PropertyChanged
+							R15PropertyChanged = character_body_part.Changed:Connect(function(property)
+								if table.find(R15_IGNORE_PROPERTY,property) == nil then
+									if fake_character_body_part then
+										fake_character_body_part[property] = character_body_part[property]
+									end
+								end
+							end)
+						end
 						-- get target body size from the normalid
-						
+
 						local object_size_2d = face_side:get2dObjectSize(character_body_part,normalid) -- returns a 2d vector cross section for the current side of the body part
-						
+
 						local centreMeshImage = Vector2.zero
 						if humanoid.RigType.Name == "R15" then
 							centreMeshImage = object_size_2d / 2 -- for some reason the image appears centred if the part is a mesh so divide the 2d cross section by 2 to resolve -- this weird issue also showed up on the CRT model (the screen is curved) which is why the applicator has an offset parameter already
-							
+
 							-- [V1.1] Modify sprite image offset and size with negate offsets (remove streched image on R15 joints)
-							
+
 							if sprite_offset_data then
 								local top = (sprite_offset_data[1] or 0) * RES_SCALE
 								local bottom = (sprite_offset_data[2] or 0) * RES_SCALE
@@ -214,12 +266,12 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 								end
 							end
 						end
-						
+
 						if object_size_2d and offset and size then
-							local offset_dictionary = 							{
+							local offset_dictionary = {
 								offsetStuds = centreMeshImage
 							}
-							
+
 							local clothing_sprite = clothingTexture:getSpriteIcon(
 								offset,
 								size,
@@ -227,12 +279,12 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 								offset_dictionary
 							)
 							if clothing_sprite then
-								clothing_sprite.Parent = character_body_part
+								clothing_sprite.Parent = fake_character_body_part or character_body_part
 								clothing_sprite.Face = normalid
 								clothing_sprite.Name = _ac:getObjectId() .. "_" .. name .. "_" .. _sidename
 								table.insert(_ac._image_assets,clothing_sprite) -- add image sprite to the list of all images.
 								table.insert(_ac._image_assets_from_body_part[_bodyPartName],clothing_sprite)
-								
+
 								-- [V1.2] Update size of sprite image when character proportions changes.
 								local sizePropertyChanged = character_body_part:GetPropertyChangedSignal("Size"):Connect(function()
 									local newSize_2d = face_side:get2dObjectSize(character_body_part,normalid)
@@ -250,9 +302,9 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 				end
 			end
 		end
-		
+
 		_ac.__clothingType = clothingType
-		
+
 		return _ac
 	else
 		error("No humanoidmodel specified")
@@ -311,6 +363,7 @@ function layered_clothing:Destroy()
 	if r6Fix.DoesFakeRigContainsTexutures(PRIVATE[tostring(self)].Humanoid) == false then
 		r6Fix.Destroy(PRIVATE[tostring(self)].Humanoid)
 	end
+	r15FeetFix:DestroyIfEmpty(PRIVATE[tostring(self)].Humanoid)
 	return self:DestroyMethods()
 end
 

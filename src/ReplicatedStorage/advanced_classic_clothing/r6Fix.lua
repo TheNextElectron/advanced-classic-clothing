@@ -163,18 +163,20 @@ end
 
 function DestroyFakeR6(humanoid : Humanoid)
 	local fakeRig = FindFakeRig(humanoid)
-	for _,partName in r6_partNames do
-		local fakeBodyPartFound = fakeRig:FindFirstChild(partName)
-		local realBodyPartFound = humanoid.Parent:FindFirstChild(partName)
-		if fakeBodyPartFound and realBodyPartFound then
-			realBodyPartFound.Transparency = fakeBodyPartFound.Transparency
-			realBodyPartFound.Color = fakeBodyPartFound.Color
+	if fakeRig then
+		for _,partName in r6_partNames do
+			local fakeBodyPartFound = fakeRig:FindFirstChild(partName)
+			local realBodyPartFound = humanoid.Parent:FindFirstChild(partName)
+			if fakeBodyPartFound and realBodyPartFound then
+				realBodyPartFound.Transparency = fakeBodyPartFound.Transparency
+				realBodyPartFound.Color = fakeBodyPartFound.Color
+			end
+			if fakeBodyPartFound then
+				fakeBodyPartFound:Destroy()
+			end
 		end
-		if fakeBodyPartFound then
-			fakeBodyPartFound:Destroy()
-		end
+		fakeRig:Destroy()
 	end
-	fakeRig:Destroy()
 end
 
 function setUnified(unified)

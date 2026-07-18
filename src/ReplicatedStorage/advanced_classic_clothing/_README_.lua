@@ -25,6 +25,10 @@ newer version.
 
 Updates:
 
+15.7.26 [V1.5] DMY
+
+ - [R15 blocky] Fixed bottom hands and feet textures rotated the wrong way
+
 17.3.26 [V1.4] "Death of Classic clothing" DMY
 
  - Fixed R6 Blocky rig: NO MORE SHARP EDGES!!!!

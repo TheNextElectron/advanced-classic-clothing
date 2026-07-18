@@ -116,6 +116,10 @@ function spritesheet_picker:UpdateSizeFromAttributes(existingSprite : Texture,st
 	end
 end
 
+function spritesheet_picker:ReversePolarity()
+	
+end
+
 function spritesheet_picker:Destroy()
 	self._instance:Destroy()
 	self = nil
