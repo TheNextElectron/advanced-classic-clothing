@@ -20,8 +20,10 @@ local textureProperties = {
 }
 
 local _debug = true --									<-- set to true to enable debug prints
-local _r6_unified_acc = false	--						<-- [V1.4 EXPERIMENTAL] R6 ACC will use the same fake blocky rig for use by ACC in the server and client boundaries
---															False (recommended) ACC uses it's own rig in their own server/client boundary, but there would be ZIndex issues if the client and server utilises ACC on their own
+local _r6_unified_acc = false	--						<-- [V1.6] ACC will use the same fake rig for use by ACC for both server and client
+--															If this is set to true, ACC would error if the client attempts to create clothing
+--															To resolve this, you can require the FakeRig modulescript on a serversided script and call createOrGetFakePartsFolder()
+--															Make sure the server creates the fake rig BEFORE creating clothing client sided!
 
 local _spritesheet = require(script.spritesheet_applicator)			-- the spritesheet applicator
 local face_side = require(script.spritesheet_applicator.faceSide)	-- get the 2d plane size from a 3d object from zindex

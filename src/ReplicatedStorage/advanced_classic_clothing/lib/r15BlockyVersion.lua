@@ -13,16 +13,18 @@ push for "realistic" rtho rigs
 
 -- This is how I queried all the R15 body parts without typing all of them down:
 local current = "{\n"
-const target = workspace._2016_blocky_rig
+const target = workspace.test_rig
 
 local getId = function(s : string)
 	local start_index = 1
-	local shortenedId_start,shortenedId_end = string.find(s,"rbxasset")
+	local shortenedId_start,shortenedId_end = string.find(s,"://")
 	if shortenedId_end and shortenedId_start then
 		-- is a "rbxasset" or "rbxassetid"
-		start_index = shortenedId_start
+		start_index = shortenedId_end
+		
 	else
 		local url_start,url_end = string.find(s,"?id=")
+		
 		if url_start and url_end then
 			-- is a v1 or v2 url
 			start_index = url_end
@@ -49,6 +51,7 @@ export type BlockyRigVersion = {
 	["rig_2021"]:number,			-- second gen R15
 	["rig_2016"]:number,			-- first gen R15
 	["Avatar2_0"]:number,			-- prerelease R15 (2016)
+	["ugc"]:number					-- any blocky-alike UGC rig
 }
 -- ACC only really needs to check if the hands and feet are the default blocky rig, commenting out the others save a bit of performance
 local bodyParts = {
@@ -108,6 +111,27 @@ const BlockyVersions = {
 	},
 }
 
+-- Added UGC entries because there are many reuploads of the Blocky rig especially custom size rigs or from people wanting the original 2016 blocky rig for some reason. This is subject to change.
+const _UGC = {
+	firefighter2 = { -- aka Mini-R15-Chibi-V3 by Unendness, this is what I have equipped currently
+		UpperTorso = 116782711630925,
+		LowerTorso = 96121645567165,
+		RightUpperArm = 112729195958834,
+		RightLowerArm = 84797003622545,
+		RightHand = 78250591401964,
+		Head = 83261551419545,
+		LeftHand = 85106392877263,
+		LeftUpperArm = 110953150585736,
+		LeftLowerArm = 139822197855439,
+		LeftUpperLeg = 103188238564783,
+		LeftLowerLeg = 128236125073473,
+		LeftFoot = 123907693940915,
+		RightUpperLeg = 96733821785123,
+		RightLowerLeg = 72614911121019,
+		RightFoot = 109410950822189,
+	}
+}
+
 
 
 -- I am really bad at regex on lua so I just spam string.find
@@ -149,10 +173,20 @@ function r15Query:getBlockyRigVersionFromBodyPart(humanoid : Humanoid,bodypartR1
 		local meshId_url = meshPart.MeshId
 		if meshId_url then
 			local id = getAssetId(meshId_url)
-			for versionName,assets in BlockyVersions do
-				local asset_compare = tostring(assets[bodypartR15.Name])
-				if asset_compare == id then
-					found = r15Query.BlockyRigVersion()[versionName]
+			-- first search ROBLOX created rigs
+			if id then
+				for versionName,assets in BlockyVersions do
+					local asset_compare = tostring(assets[bodypartR15.Name])
+					if asset_compare == id then
+						found = r15Query.BlockyRigVersion()[versionName]
+					end
+				end
+				-- then search UGC rigs.
+				for UGCRigName,assets in _UGC do
+					local asset_compare = tostring(assets[bodypartR15.Name])
+					if asset_compare == id then
+						found = r15Query.BlockyRigVersion()["ugc"]
+					end
 				end
 			end
 		end
@@ -173,7 +207,6 @@ function r15Query:isR15Blocky(humanoid : Humanoid,confidence_threshold : number?
 	for _,partName in bodyParts do
 		local part : MeshPart = character:FindFirstChild(partName)
 		if part then
-			local assetId = getAssetId(part.MeshId)
 			local bodyPartEnum = humanoid:GetBodyPartR15(part)
 			local isBlockyPart = r15Query:getBlockyRigVersionFromBodyPart(humanoid,bodyPartEnum)
 			if isBlockyPart then
@@ -191,6 +224,7 @@ r15Query.BlockyRigVersion = function()
 		Avatar2_0 = 0,
 		rig_2016 = 1,
 		rig_2021 = 2,
+		ugc = 3
 	}
 	return v
 end
