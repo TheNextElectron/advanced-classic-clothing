@@ -1,9 +1,36 @@
 --[[
 
+###########     ########
+############    ########
+   ##    ####   ## 
+   ##    #####  ########
+   ##    ## ### ########
+   ##    ##  #####
+   ##    ##   ##########
+   ##    ##    #########
+
 This library unifies the function of both r6Fix and r15FeetFix into one module which together creates a fake rig which
 overrides the body parts B2C would use to apply textures which was set by the Spritemap modulescript.
 
+This module replaces the existing r6Fix module and removes the r15FeetFix module (which has only been around for a FEW DAYS!)
+
 ]]
+
+const _BLOCKYRIG_R6 = {
+	["LeftArm"] = "rbxassetid://82557091159947",
+	["RightArm"] = "rbxassetid://131826949635623",
+	["LeftLeg"] = "rbxassetid://109302786609504",
+	["RightLeg"] = "rbxassetid://93063343924594",
+	["Torso"] = "rbxassetid://76316612146587"
+}
+
+const _BODYPARTNAMETOENUM_R6 = {
+    ["Left Arm"] = Enum.BodyPart.LeftArm,
+    ["Right Arm"] = Enum.BodyPart.RightArm,
+    ["Left Leg"] = Enum.BodyPart.LeftLeg,
+    ["Right Leg"] = Enum.BodyPart.RightArm,
+    ["Torso"] = Enum.BodyPart.Torso
+}
 
 
 local RunService = game:GetService("RunService")
@@ -28,6 +55,11 @@ function fakeRig:SetUnified()
     if _UNIFIED_RIG == false then
         _UNIFIED_RIG = true
     end
+end
+
+function fakeRig:FakeRigFolderExists(humanoid : Humanoid)
+    local character = humanoid.Parent
+    return character:FindFirstChild(string.format("%s_%s",_FOLDER_NAME,isCLientOrServer())) ~= nil
 end
 
 function fakeRig:createOrGetFakePartsFolder(humanoid : Humanoid)
@@ -56,18 +88,78 @@ function createFakeRigJoints(realBodyPart : MeshPart,fakeBodyPart : MeshPart,CFr
     rigidConstraint.Parent = fakeBodyPart
 end
 
+function r6_queryMeshRigs(humanoid : Humanoid)
+    local character = humanoid.Parent
+    local mesh_list = {}
+    if humanoid.RigType == Enum.HumanoidRigType.R6 then
+        for _,characterMesh in pairs(character:GetChildren()) do
+            if characterMesh:IsA("CharacterMesh") then
+                local bodyPart : Enum.BodyPart = characterMesh.BodyPart
+                if not(mesh_list[bodyPart.Name]) then
+                    mesh_list[bodyPart.Name] = characterMesh
+                end
+            end
+        end
+    end
+    return mesh_list
+end
+
+
+function r6_isMeshedRig(humanoid : Humanoid,meshPart : Part)
+    local foundMeshedRigs = r6_queryMeshRigs(humanoid)
+    local bodyPartEnum = _BODYPARTNAMETOENUM_R6[meshPart.Name]
+    if bodyPartEnum then
+        if foundMeshedRigs[bodyPartEnum.Name] then
+            return true
+        end
+    end
+    return false
+end
+
+function r6_createFakeBodyPart(meshId : string,realBodyPart : Part)
+    local fakePart = Instance.new("Part")
+    local specialMesh = Instance.new("SpecialMesh")
+    specialMesh.Parent = fakePart
+    specialMesh.MeshId = meshId
+    fakePart.Size = realBodyPart.Size
+    fakePart.Name = realBodyPart.Name
+    return fakePart
+end
+
+-- R6 blocky works a little differently where it creates a new fake rig using UV mapped meshes.
 function createFakeBodyPartToCharacter(fakeRigFolder : Folder,humanoid : Humanoid,bodyPartName : string,CFrameOffset : CFrame)
     const character = humanoid.Parent
 
-    local MeshPart = character:FindFirstChild(bodyPartName)
+    local realBodyPart = character:FindFirstChild(bodyPartName)
     local fakePartExists = fakeRigFolder:FindFirstChild(bodyPartName)
-    if MeshPart and not(fakePartExists) then
-        local clone = MeshPart:Clone()
-        clone:ClearAllChildren()
-        clone.Anchored = true
-        createFakeRigJoints(MeshPart, clone,CFrameOffset)
-        MeshPart.Transparency = 1
-        clone.Parent = fakeRigFolder
+    local fakeBodyPart = nil
+    if realBodyPart and not(fakePartExists) then
+        if humanoid.RigType == Enum.HumanoidRigType.R15 then
+            fakeBodyPart = realBodyPart:Clone()
+            fakeBodyPart:ClearAllChildren()
+            fakeBodyPart.Anchored = true
+            createFakeRigJoints(realBodyPart, fakeBodyPart,CFrameOffset)
+        else -- R6
+            local BodyPartEnum = _BODYPARTNAMETOENUM_R6[bodyPartName]
+            if BodyPartEnum then
+                local meshId = _BLOCKYRIG_R6[BodyPartEnum.Name] -- asset id of the UV mapped rig
+                local isMeshedRig = r6_isMeshedRig(humanoid, realBodyPart)
+                if meshId and isMeshedRig == false then
+                    fakeBodyPart = r6_createFakeBodyPart(meshId,realBodyPart)
+                    createFakeRigJoints(realBodyPart, fakeBodyPart, CFrameOffset)
+                elseif isMeshedRig == true then
+                    warn("WARN: The R6 rig " .. bodyPartName .. " is a mesh rig which is not supported by B2C")
+                end
+            end
+        end
+    end
+    if fakeBodyPart then
+        fakeBodyPart.CanCollide = false
+        fakeBodyPart.Anchored = false
+        fakeBodyPart.Massless = true
+        fakeBodyPart.Parent = fakeRigFolder
+        fakeBodyPart:SetAttribute("FakeRig",true)
+        realBodyPart.Transparency = 1
     end
 end
 
@@ -80,6 +172,20 @@ function fakeRig:CreateFakeRigFromConfiguration(humanoid : Humanoid,config)
         end 
     end
     return fakeRigFolder
+end
+
+function fakeRig:queryFakeBodyParts(humanoid : Humanoid)
+    local foundFakeRigParts = {}
+    local fakeRigFolderExists = fakeRig:FakeRigFolderExists(humanoid)
+    if fakeRigFolderExists then
+       for _,foundParts : BasePart in pairs(fakeRig:createOrGetFakePartsFolder(humanoid):GetChildren()) do
+            local isFakeRig = foundParts:GetAttribute("FakeRig")
+            if isFakeRig then
+                table.insert(foundFakeRigParts,foundParts)
+            end
+        end
+    end
+    return foundFakeRigParts
 end
 
 return fakeRig
