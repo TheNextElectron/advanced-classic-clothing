@@ -390,7 +390,7 @@ spritesheet.jointsNegateOffsetR15 = function()
 end
 
 --[[
-[V1.6] Currently applies to blocky rig only, This creates fake body parts which is used to fix
+[V1.6] Currently applies to R6/R15 blocky, This creates fake body parts which is used to fix
 incorrectly rotated clothing textures especially on the bottom hands and feet
 Blocy rig also includes simililar/identical reuploads of the default Blocky rigs such as those
 "mini" rigs.
@@ -400,27 +400,56 @@ pair. Currently there is only a CFrame which is used to offset/rotate the fake b
 
 The real body part would be invisible while the fake body part would remain visible.
 
+TextureReversePolarity contains a table per body part which states if the NormalId (the side of which
+the texture should be on) should be on the opposite side (reversed)
+
+e.g. If Enum.NormalId.Left is specified, it would flip to Enum.NormalId.Right
+
+Note that TextureReversePolarity will not apply to R6 rigs.
+
 ]]
 
 spritesheet.fakeRig = function()
 	return {
 		FakeRig = {
 			["LeftFoot"] = {
-				["CFrame"] = CFrame.new()
+				["CFrame"] = CFrame.Angles(0,math.rad(180), 0)
 			},
 			["RightFoot"] = {
-				["CFrame"] = CFrame.new()
+				["CFrame"] = CFrame.Angles(0,math.rad(180), 0)
 			},
 			["LeftHand"] = {
-				["CFrame"] = CFrame.new()
+				["CFrame"] = CFrame.Angles(0,math.rad(180), 0)
 			},
 			["RightHand"] = {
-				["CFrame"] = CFrame.new()
+				["CFrame"] = CFrame.Angles(0,math.rad(180), 0)
 			},
 		},
-		TextureReversePolarityR15 = {
-			Enum.NormalId.Left,		-- Left would be Right and vice versa
-			Enum.NormalId.Front,	-- Front would be back and vice versa
+		TextureReversePolarity = {
+			["LeftFoot"] = {
+				Enum.NormalId.Left,
+				Enum.NormalId.Right,
+				Enum.NormalId.Back,
+				Enum.NormalId.Front,
+			},
+			["RightFoot"] = {
+				Enum.NormalId.Left,
+				Enum.NormalId.Right,
+				Enum.NormalId.Back,
+				Enum.NormalId.Front,
+			},
+			["LeftHand"] = {
+				Enum.NormalId.Left,
+				Enum.NormalId.Right,
+				Enum.NormalId.Back,
+				Enum.NormalId.Front,
+			},
+			["RightHand"] = {
+				Enum.NormalId.Left,
+				Enum.NormalId.Right,
+				Enum.NormalId.Back,
+				Enum.NormalId.Front,
+			},
 		} 
 	}
 end

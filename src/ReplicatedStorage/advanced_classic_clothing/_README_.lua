@@ -9,6 +9,12 @@
    ##    ##   ##########
    ##    ##    #########
 
+#### READ ME!! ######################################################################################################
+#After 1.6, this project would be forked off to B2C (Better 2D Clothing) which is just ACC with some performance,   #
+#code and feature improvements.                                                                                     #
+# * ACC would continue to recieve updates alongside releases from B2C until ACC would be cut off from development.  #
+#####################################################################################################################
+
 BETTER 2D CLOTHING (a.k.a B2C), formally Advanced Classic Clothing
 
 for complete documentation see devforum link below:
@@ -17,13 +23,37 @@ devforum.roblox.com/t/advanced-classic-clothing-v12-layerable-2d-clothing-for-r6
 If you are updating ACC from an older version, You must transfer your spritemap data modulescripts to this
 newer version.
 
-    @@@@ WARNING: @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
- 	If you are using ACC's properties that starts with an underscore (such as acc._spritesheet_loadermap), They
- 	will be made PRIVATE and inaccessable in the next version of ACC. I am currently in the process of making
- 	things private (for security) which should be take effect in the next update of ACC.
- 	@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+### NO AI #########################################################################################################
+This project is written organically with no assistance or use of an AI tool for both programming and research.
+TheNextElectron vows to never use AI as part of the development process and would disclose if such tools were used.
+
 
 Updates:
+
+30.7.26 [V1.6] DMY
+ - OVERALL REHAUL OF THE PROGRAMMING!
+    - Removed useless variables and added in constants
+      - silly VSCode adding in services via autocomplete which I already manually typed in
+    - Private and public scopes for the ACC class added (variables no longer accessible)
+    - Fixed some bugs
+      - Errors writing some properties when body proportions changes no longer appear
+ - REMOVED r6Fix and r15FeetFix
+ - [Spritemaps] Property ACCRigPartCFrameR6 in SpritemapR6_Blocky no longer works and is now depreciated.
+ - Added FakeRig to replace the above modules
+ - [Spritemaps] Removed spritemaps for Robloxian 2.0 and Man rig, for now.
+    - Dedicated spritemaps for 2.0 and Man rig will be introdued to B2C instead.
+ - [Spritemaps] Added FakeRig entry to setup and configure fake humanoid rigs.
+    - FakeRig was used initially to remove the sharp edges when using an R6 blocky rig from V1.4.
+      It is now used to fix the orientation of some textures that is impossible to fix other than
+      to either fix it with an image editor or to rotate the entire body part (such as in the R15 blocky rig.)
+    - This setting is avaliable for both R6 and R15 (blocky or equivilent only)
+ - Overall this update is exactly the same as 1.5 except with better optimisation, code cleanup and a more simplistic
+ design for those wanting to reverse engineer ACC.
+ - Updated Spritemap_doguR15 with the new fakeRig data
+ - Updated r15BlockyVersion to detect UGC R15 blocky rigs.
+    - Added firefighter2 (Mini-R15-Chibi-V3 by Unendness)
+    - Added DoguR15, Not a UGC but ¯\_(ツ)_/¯
+  - Added Version() method which outputs the current version string of ACC
 
 15.7.26 [V1.5] DMY
 

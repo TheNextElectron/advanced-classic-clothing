@@ -31,9 +31,9 @@ const _BODYPARTNAMETOENUM_R6 = {
     ["Right Leg"] = Enum.BodyPart.RightArm,
     ["Torso"] = Enum.BodyPart.Torso
 }
+local runservice = game:GetService("RunService")
+local r15BlockyVersion = require(script.Parent.r15BlockyVersion)
 
-
-local RunService = game:GetService("RunService")
 local _UNIFIED_RIG = false                          -- Don't change this here, there is a const named _UNIFIED_RIG (set to false). This makes sure that the same fake rig is used for the server and client.
 
 const _FOLDER_NAME = "FakeRig"
@@ -45,7 +45,7 @@ function isCLientOrServer()
     if _UNIFIED_RIG == true then
         return "Unified"
     end
-    if RunService:IsClient() then
+    if runservice:IsClient() then
         return "Client"
     end
     return "Server"
@@ -62,16 +62,24 @@ function fakeRig:FakeRigFolderExists(humanoid : Humanoid)
     return character:FindFirstChild(string.format("%s_%s",_FOLDER_NAME,isCLientOrServer())) ~= nil
 end
 
+--[[
+This will either create a blank fakeRig folder (with no parts in it) or retrieves a folder with an already existing fakeRig folder.
+Use FakeRigFolderExists() : boolean to check if there is a fake rig already created
+]]
 function fakeRig:createOrGetFakePartsFolder(humanoid : Humanoid)
     const character = humanoid.Parent
     local found = character:FindFirstChild(string.format("%s_%s",_FOLDER_NAME,isCLientOrServer()))
     if found then
         return found
     else
-        local fakeRigFolder = Instance.new("Folder")
-        fakeRigFolder.Name = string.format("%s_%s",_FOLDER_NAME,isCLientOrServer())
-        fakeRigFolder.Parent = character
-        return fakeRigFolder
+        if runservice:IsClient() == true and isCLientOrServer() == "Unified" then
+            error("[Advanced Classic Clothing] FakeRig can only be created on the server when Unified fake rig is enabled.")
+        else
+            local fakeRigFolder = Instance.new("Folder")
+            fakeRigFolder.Name = string.format("%s_%s",_FOLDER_NAME,isCLientOrServer())
+            fakeRigFolder.Parent = character
+            return fakeRigFolder
+        end
     end
 end
 
@@ -135,10 +143,12 @@ function createFakeBodyPartToCharacter(fakeRigFolder : Folder,humanoid : Humanoi
     local fakeBodyPart = nil
     if realBodyPart and not(fakePartExists) then
         if humanoid.RigType == Enum.HumanoidRigType.R15 then
-            fakeBodyPart = realBodyPart:Clone()
-            fakeBodyPart:ClearAllChildren()
-            fakeBodyPart.Anchored = true
-            createFakeRigJoints(realBodyPart, fakeBodyPart,CFrameOffset)
+            if r15BlockyVersion:isPartR15Blocky(humanoid, Enum.BodyPartR15[bodyPartName]) then
+                fakeBodyPart = realBodyPart:Clone()
+                fakeBodyPart:ClearAllChildren()
+                fakeBodyPart.Anchored = true
+                createFakeRigJoints(realBodyPart, fakeBodyPart,CFrameOffset)
+            end
         else -- R6
             local BodyPartEnum = _BODYPARTNAMETOENUM_R6[bodyPartName]
             if BodyPartEnum then
@@ -148,7 +158,7 @@ function createFakeBodyPartToCharacter(fakeRigFolder : Folder,humanoid : Humanoi
                     fakeBodyPart = r6_createFakeBodyPart(meshId,realBodyPart)
                     createFakeRigJoints(realBodyPart, fakeBodyPart, CFrameOffset)
                 elseif isMeshedRig == true then
-                    warn("WARN: The R6 rig " .. bodyPartName .. " is a mesh rig which is not supported by B2C")
+                    warn("[Advanced Classic Clothing] The R6 rig " .. bodyPartName .. " is a mesh rig which is not supported by B2C")
                 end
             end
         end
@@ -158,6 +168,8 @@ function createFakeBodyPartToCharacter(fakeRigFolder : Folder,humanoid : Humanoi
         fakeBodyPart.Anchored = false
         fakeBodyPart.Massless = true
         fakeBodyPart.Parent = fakeRigFolder
+        fakeBodyPart.Material = Enum.Material.SmoothPlastic
+        fakeBodyPart.Color = realBodyPart.Color
         fakeBodyPart:SetAttribute("FakeRig",true)
         realBodyPart.Transparency = 1
     end
@@ -187,5 +199,22 @@ function fakeRig:queryFakeBodyParts(humanoid : Humanoid)
     end
     return foundFakeRigParts
 end
+
+function fakeRig:DestroyIfEmpty(humanoid)
+    local allbodyParts = fakeRig:queryFakeBodyParts(humanoid)
+    for _,currentBodyPart in allbodyParts do
+        local realBodyPart = humanoid.Parent:FindFirstChild(currentBodyPart.Name)
+        if currentBodyPart:FindFirstChildWhichIsA("Texture") == nil then
+            if realBodyPart then
+                realBodyPart.Transparency = currentBodyPart.Transparency
+            end
+            currentBodyPart:Destroy()
+        end
+    end
+    if #fakeRig:queryFakeBodyParts(humanoid) == 0 then
+        fakeRig:createOrGetFakePartsFolder(humanoid):Destroy()
+    end
+end
+
 
 return fakeRig
