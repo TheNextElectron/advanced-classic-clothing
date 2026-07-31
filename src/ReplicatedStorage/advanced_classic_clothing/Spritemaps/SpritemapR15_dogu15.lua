@@ -388,6 +388,22 @@ spritesheet.jointsNegateOffsetR15 = function()
 		["RightLowerLeg"] = {
 			["offset"] = {0,0,0,0},
 			["appliesToNormalId"] = sides_normalIds
+		},
+		["LeftFoot"] = {
+			["rotation"] = 0,
+			["appliesToNormalId"] = {Enum.NormalId.Bottom}
+		},
+		["RightFoot"] = {
+			["rotation"] = 0,
+			["appliesToNormalId"] = {Enum.NormalId.Bottom}
+		},
+		["LeftHand"] = {
+			["rotation"] = 0,
+			["appliesToNormalId"] = {Enum.NormalId.Bottom}
+		},
+		["RightHand"] = {
+			["rotation"] = 0,
+			["appliesToNormalId"] = {Enum.NormalId.Bottom}
 		}
 	}
 	
