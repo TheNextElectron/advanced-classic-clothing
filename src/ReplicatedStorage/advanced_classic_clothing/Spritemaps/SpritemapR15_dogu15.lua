@@ -409,51 +409,6 @@ spritesheet.jointsNegateOffsetR15 = function()
 	
 end
 
-spritesheet.fakeRig = function()
-	return {
-		FakeRig = {
-			["LeftFoot"] = {
-				["CFrame"] = CFrame.Angles(0,math.rad(180), 0)
-			},
-			["RightFoot"] = {
-				["CFrame"] = CFrame.Angles(0,math.rad(180), 0)
-			},
-			["LeftHand"] = {
-				["CFrame"] = CFrame.Angles(0,math.rad(180), 0)
-			},
-			["RightHand"] = {
-				["CFrame"] = CFrame.Angles(0,math.rad(180), 0)
-			},
-		},
-		TextureReversePolarity = {
-			["LeftFoot"] = {
-				Enum.NormalId.Left,
-				Enum.NormalId.Right,
-				Enum.NormalId.Back,
-				Enum.NormalId.Front,
-			},
-			["RightFoot"] = {
-				Enum.NormalId.Left,
-				Enum.NormalId.Right,
-				Enum.NormalId.Back,
-				Enum.NormalId.Front,
-			},
-			["LeftHand"] = {
-				Enum.NormalId.Left,
-				Enum.NormalId.Right,
-				Enum.NormalId.Back,
-				Enum.NormalId.Front,
-			},
-			["RightHand"] = {
-				Enum.NormalId.Left,
-				Enum.NormalId.Right,
-				Enum.NormalId.Back,
-				Enum.NormalId.Front,
-			},
-		} 
-	}
-end
-
 --[[
 
 below is the clothing type which is specified when creating a new layered 2d clothing.
