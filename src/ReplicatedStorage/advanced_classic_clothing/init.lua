@@ -159,7 +159,7 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 		if humanoid.RigType == Enum.HumanoidRigType.R15 then
 			local ss_data = targetSpriteSheet.spritesheet() -- the spritesheet data containing the location and size of the images in pixels
 			local ss_negate_offsets
-			if targetSpriteSheet["jointsNegateOffsetR15"] and humanoid.RigType.Name == "R15" then
+			if targetSpriteSheet["jointsNegateOffsetR15"] then
 				ss_negate_offsets = targetSpriteSheet.jointsNegateOffsetR15()
 			end
 			for _,_bodyPartName in clothing_assembly do
@@ -167,9 +167,11 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 
 				local sprite_offset_data		-- get the current offset from the select body part name
 				local offsets_normalIds
+				local sprite_rotation
 				if ss_negate_offsets and ss_negate_offsets[_bodyPartName] then
 					sprite_offset_data = ss_negate_offsets[_bodyPartName].offset
 					offsets_normalIds = ss_negate_offsets[_bodyPartName].appliesToNormalId
+					sprite_rotation = ss_negate_offsets[_bodyPartName].rotation
 				end
 				local character_body_part = humanoidModel:FindFirstChild(_bodyPartName)
 				local fake_character_body_part = nil
@@ -210,6 +212,8 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 						local centreMeshImage = Vector2.zero
 						centreMeshImage = object_size_2d / 2 -- for some reason the image appears centred if the part is a mesh so divide the 2d cross section by 2 to resolve -- this weird issue also showed up on the CRT model (the screen is curved) which is why the applicator has an offset parameter already
 
+						if object_size_2d and offset and size then
+
 						-- [V1.1] Modify sprite image offset and size with negate offsets (remove streched image on R15 joints)
 
 						if sprite_offset_data then
@@ -227,7 +231,6 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 						end
 
 
-						if object_size_2d and offset and size then
 							local offset_dictionary = {
 								offsetStuds = centreMeshImage
 							}
@@ -239,6 +242,11 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 								offset_dictionary
 							)
 							if clothing_sprite then
+								if offsets_normalIds then
+									if table.find(offsets_normalIds, normalid) then
+										clothing_sprite.Rotation = sprite_rotation or 0
+									end
+								end
 								clothing_sprite.Parent = fake_character_body_part or character_body_part
 								clothing_sprite.Face = normalid
 								clothing_sprite.Name = ObjectId .. "_" .. name .. "_" .. _sidename

@@ -30,6 +30,11 @@ TheNextElectron vows to never use AI as part of the development process and woul
 
 Updates:
 
+31.7.26 [V1.61] DMY
+  - Added support for texture rotation (located in jointsNegateOffsetR15)
+    - Release notes 732 (https://create.roblox.com/docs/release-notes/release-notes-732) introduced the Rotation property for Textures and decals.
+  - Removed FakeRig from Spritemap_DoguR15
+  - Commented out FakeRig from Spritemap_R15
 30.7.26 [V1.6] DMY
  - OVERALL REHAUL OF THE PROGRAMMING!
     - Removed useless variables and added in constants

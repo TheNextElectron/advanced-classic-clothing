@@ -388,54 +388,25 @@ spritesheet.jointsNegateOffsetR15 = function()
 		["RightLowerLeg"] = {
 			["offset"] = {0,0,0,0},
 			["appliesToNormalId"] = sides_normalIds
+		},
+		["LeftFoot"] = {
+			["rotation"] = 0,
+			["appliesToNormalId"] = {Enum.NormalId.Bottom}
+		},
+		["RightFoot"] = {
+			["rotation"] = 0,
+			["appliesToNormalId"] = {Enum.NormalId.Bottom}
+		},
+		["LeftHand"] = {
+			["rotation"] = 0,
+			["appliesToNormalId"] = {Enum.NormalId.Bottom}
+		},
+		["RightHand"] = {
+			["rotation"] = 0,
+			["appliesToNormalId"] = {Enum.NormalId.Bottom}
 		}
 	}
 	
-end
-
-spritesheet.fakeRig = function()
-	return {
-		FakeRig = {
-			["LeftFoot"] = {
-				["CFrame"] = CFrame.Angles(0,math.rad(180), 0)
-			},
-			["RightFoot"] = {
-				["CFrame"] = CFrame.Angles(0,math.rad(180), 0)
-			},
-			["LeftHand"] = {
-				["CFrame"] = CFrame.Angles(0,math.rad(180), 0)
-			},
-			["RightHand"] = {
-				["CFrame"] = CFrame.Angles(0,math.rad(180), 0)
-			},
-		},
-		TextureReversePolarity = {
-			["LeftFoot"] = {
-				Enum.NormalId.Left,
-				Enum.NormalId.Right,
-				Enum.NormalId.Back,
-				Enum.NormalId.Front,
-			},
-			["RightFoot"] = {
-				Enum.NormalId.Left,
-				Enum.NormalId.Right,
-				Enum.NormalId.Back,
-				Enum.NormalId.Front,
-			},
-			["LeftHand"] = {
-				Enum.NormalId.Left,
-				Enum.NormalId.Right,
-				Enum.NormalId.Back,
-				Enum.NormalId.Front,
-			},
-			["RightHand"] = {
-				Enum.NormalId.Left,
-				Enum.NormalId.Right,
-				Enum.NormalId.Back,
-				Enum.NormalId.Front,
-			},
-		} 
-	}
 end
 
 --[[
