@@ -1,4 +1,4 @@
-const _VERSION = "1.6"
+const _VERSION = "1.7"
 local _SPRITEMAP = { -- enter a custom spritemap script here
 	["R6"] = script.Spritemaps.SpritemapR6_Blocky,				-- blocky R6
 	["R15"] = script.Spritemaps.SpritemapR15,					-- generic R15
@@ -288,7 +288,7 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 
 		function _ac:ChangeTextureProperty(property : string,value : any)
 			for _,sprites in imageAssets do
-				if sprites:isA("Texture") then
+				if sprites:IsA("Texture") then
 					sprites[property] = value
 				end
 			end
@@ -315,6 +315,18 @@ layered_clothing.new = function(name : string,imageId,humanoidModel : Model,clot
 			disconnectAllPropertySignals()
 			table.clear(_ac)
 			return nil
+		end
+
+		function _ac:changeResampleMode(resampleMode : Enum.ResamplerMode)
+			if table.find(Enum.ResamplerMode:GetEnumItems(),resampleMode) then
+				_ac:ChangeTextureProperty("ResampleMode",resampleMode)
+			end
+		end
+
+		function _ac:changeResampleModeFromBodyPartName(bodyPartName : string,resampleMode : Enum.ResamplerMode)
+			if table.find(Enum.ResamplerMode:GetEnumItems(),resampleMode) then
+				_ac:ChangeTexturePropertyFromBodyPartName(bodyPartName,"ResampleMode",resampleMode)
+			end
 		end
 
 		function _ac:Destroy()

@@ -1,4 +1,4 @@
-# Advanced Classic Clothing [V1.61]
+# Advanced Classic Clothing [V1.7]
 Advanced Classic Clothing is a basic reimplementation of ROBLOX 2D clothing and adds several features which include:
 * High resolution textures
 * Layerable 2D clothing (with ZIndex support)

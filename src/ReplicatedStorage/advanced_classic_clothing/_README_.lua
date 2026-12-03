@@ -29,7 +29,11 @@ TheNextElectron vows to never use AI as part of the development process and woul
 
 
 Updates:
-
+3.12.26 [V1.7] DMY
+  - Added changeResampleMode(Enum.ResamplerMode) and changeResampleModeFromBodyPart(string,Enum.ResamplerMode), You can have pixelated 2D clothing now.
+    - Devforum post (https://devforum.roblox.com/t/keep-pixel-art-sharp-on-meshes-decals-and-textures/5003488) which adds the ResampleMode property to Textures
+  - Bugfix #3 (https://github.com/TheNextElectron/advanced-classic-clothing/issues/3), Changed 2D plane {"X","Y"} for Left and Right NormalId to {"Z","Y"} in faceSide module (X,Y calculates the front and back axis of a model)
+  - Development of B2C begins
 31.7.26 [V1.61] DMY
   - Added support for texture rotation (located in jointsNegateOffsetR15)
     - Release notes 732 (https://create.roblox.com/docs/release-notes/release-notes-732) introduced the Rotation property for Textures and decals.
