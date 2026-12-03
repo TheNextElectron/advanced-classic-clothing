@@ -3,8 +3,8 @@ const _faces = {
 	[Enum.NormalId.Back.Name] = {"X","Y"},
 	[Enum.NormalId.Top.Name] = {"X","Z"},
 	[Enum.NormalId.Bottom.Name] = {"X","Z"},
-	[Enum.NormalId.Left.Name] = {"X","Y"},
-	[Enum.NormalId.Right.Name] = {"X","Y"},
+	[Enum.NormalId.Left.Name] = {"Z","Y"},
+	[Enum.NormalId.Right.Name] = {"Z","Y"},
 }
 
 const _ValToNormalId = {
